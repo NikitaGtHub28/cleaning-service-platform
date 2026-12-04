@@ -4,7 +4,6 @@ import {
   TYPE_LABELS,
   STATUS_LABELS,
   STATUS_HINTS,
-  makeSeed,
   readDatabase,
   formatMoney,
   averageRating,
@@ -461,20 +460,6 @@ function App() {
     notify('Отзыв удалён, рейтинг обновлён.');
   };
 
-  const resetDemo = () => {
-    if (!window.confirm('Сбросить все локальные изменения и вернуть начальные демонстрационные данные?'))
-      return;
-    const initial = makeSeed();
-    updateDb(initial);
-    setUser(null);
-    localStorage.removeItem('chisto-demo-user');
-    setPage('catalog');
-    setSelectedServiceId(null);
-    setPendingServiceId(null);
-    setModal(null);
-    notify('Демонстрационные данные восстановлены.');
-  };
-
   const common = { db, user, setPage };
   const selectedService = db.services.find((item) => item.id === selectedServiceId && !item.isDeleted);
 
@@ -558,7 +543,6 @@ function App() {
           <AccessMessage title="Этот раздел доступен администратору" onClick={() => setPage('login')} />
         )}
       </main>
-      <Footer onReset={resetDemo} />
       {toast && (
         <div className="toast" role="status">
           {toast}
@@ -886,13 +870,7 @@ function CompanyDetails({ db, serviceId, onOpenService, onOrder, setPage }) {
               </button>
             ))}
           </div>
-          <div className="aside-note">
-            <span>i</span>
-            <p>
-              Дата и время в заявке — ваше пожелание. Компания вручную проверит возможность уборки и
-              подтвердит или отклонит заявку.
-            </p>
-          </div>
+          <p className="aside-note">Компания сообщит, сможет ли провести уборку в выбранное время.</p>
         </aside>
       </div>
     </div>
@@ -1167,10 +1145,9 @@ function ClientOrders({ db, user, setPage, onCancel, onReview }) {
       title="Мои заказы"
       description="Заявки и актуальные статусы уборок."
       aside={
-        <div className="dashboard-aside-note">
-          <span>i</span>
-          <p>Если компания уже приняла заказ, изменение планов нужно согласовать с ней по телефону.</p>
-        </div>
+        <p className="dashboard-aside-note">
+          Если компания уже приняла заказ, изменение планов нужно согласовать с ней по телефону.
+        </p>
       }
     >
       {orders.length ? (
@@ -1879,22 +1856,6 @@ function AccessMessage({ title, onClick, buttonText = 'Войти в аккау�
         {buttonText}
       </button>
     </div>
-  );
-}
-
-function Footer({ onReset }) {
-  return (
-    <footer className="site-footer">
-      <div className="footer-inner">
-        <div className="brand">
-          <Brand />
-        </div>
-        <span>Учебный проект</span>
-        <button className="btn btn-secondary" onClick={onReset}>
-          Сбросить демоданные
-        </button>
-      </div>
-    </footer>
   );
 }
 

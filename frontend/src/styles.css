@@ -61,26 +61,18 @@ small {
 }
 
 .main-wrap,
-.header-inner,
-.footer-inner {
+.header-inner {
   width: var(--shell-width);
   margin-inline: auto;
 }
 .main-wrap {
   padding-block: 28px 36px;
 }
-.site-header,
-.site-footer {
-  background: white;
-}
 .site-header {
+  background: white;
   border-bottom: 1px solid var(--line);
 }
-.site-footer {
-  border-top: 1px solid var(--line);
-}
-.header-inner,
-.footer-inner {
+.header-inner {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -104,10 +96,6 @@ small {
   object-fit: contain;
   flex: none;
 }
-.footer-inner > span {
-  color: var(--muted);
-}
-.footer-inner > button,
 .header-actions {
   margin-left: auto;
 }
@@ -518,8 +506,6 @@ textarea {
 .aside-note,
 .payment-note,
 .dashboard-aside-note {
-  display: flex;
-  gap: 8px;
   margin-top: 10px;
 }
 
@@ -969,18 +955,11 @@ textarea {
   }
   .managed-service,
   .dashboard-heading,
-  .section-heading,
-  .footer-inner {
+  .section-heading {
     flex-wrap: wrap;
   }
   .managed-service-info {
     flex-basis: 100%;
-  }
-  .footer-inner {
-    gap: 10px;
-  }
-  .footer-inner > button {
-    margin-left: 0;
   }
   .service-card,
   .form-card,
