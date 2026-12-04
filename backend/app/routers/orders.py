@@ -1,10 +1,12 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from ..database import get_db
+from ..order_status import change_status
 from ..security import require_role
 from ..serializers import order_out
 
@@ -65,11 +67,7 @@ def cancel_order(
     order = db.get(models.Order, order_id)
     if not order or order.client_id != user.id:
         raise HTTPException(404, "Заказ не найден")
-    if order.status != "new":
-        raise HTTPException(400, "Отменить можно только новую заявку")
-    order.status = "cancelled"
-    db.commit()
-    db.refresh(order)
+    change_status(db, order, "new", "cancelled", "Отменить можно только новую заявку")
     return order_out(order, db)
 
 
@@ -94,7 +92,11 @@ def leave_review(
         rating=payload.rating, text=(payload.text or "").strip(),
     )
     db.add(review)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(400, "Отзыв по этому заказу уже оставлен") from error
     db.refresh(review)
     return schemas.ReviewOut(
         id=review.id, order_id=review.order_id, client_id=review.client_id,

@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .database import Base, engine
@@ -12,7 +15,8 @@ from .routers import admin, auth, catalog, orders, partner
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    seed_if_empty()
+    if settings.seed_demo_data:
+        seed_if_empty()
     yield
 
 
@@ -36,3 +40,15 @@ app.include_router(admin.router)
 @app.get("/api/health", tags=["meta"])
 def health():
     return {"status": "ok"}
+
+
+frontend = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if (frontend / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="frontend-assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend_page(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "Маршрут API не найден")
+        return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})

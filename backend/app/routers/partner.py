@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from .. import models, schemas
 from ..database import get_db
+from ..order_status import change_status
 from ..security import require_role
 from ..serializers import order_out
 
@@ -138,11 +139,7 @@ def accept_order(
 ):
     company = _company(user, db)
     order = _own_order(order_id, company, db)
-    if order.status != "new":
-        raise HTTPException(400, "Принять можно только новую заявку")
-    order.status = "accepted"
-    db.commit()
-    db.refresh(order)
+    change_status(db, order, "new", "accepted", "Принять можно только новую заявку")
     return order_out(order, db)
 
 
@@ -155,12 +152,12 @@ def reject_order(
 ):
     company = _company(user, db)
     order = _own_order(order_id, company, db)
-    if order.status != "new":
-        raise HTTPException(400, "Отклонить можно только новую заявку")
-    order.status = "rejected"
-    order.reject_reason = payload.reason.strip()
-    db.commit()
-    db.refresh(order)
+    reason = payload.reason.strip()
+    if not reason:
+        raise HTTPException(400, "Укажите причину отказа")
+    change_status(
+        db, order, "new", "rejected", "Отклонить можно только новую заявку", reject_reason=reason
+    )
     return order_out(order, db)
 
 
@@ -172,9 +169,5 @@ def complete_order(
 ):
     company = _company(user, db)
     order = _own_order(order_id, company, db)
-    if order.status != "accepted":
-        raise HTTPException(400, "Завершить можно только принятый заказ")
-    order.status = "completed"
-    db.commit()
-    db.refresh(order)
+    change_status(db, order, "accepted", "completed", "Завершить можно только принятый заказ")
     return order_out(order, db)

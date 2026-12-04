@@ -109,6 +109,8 @@ small {
   flex-wrap: wrap;
 }
 .nav-link {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 6px 8px;
   border: 0;
@@ -139,6 +141,19 @@ small {
   border-radius: 8px;
   font-weight: 650;
   line-height: 1.25;
+}
+.brand,
+.nav-link,
+.btn,
+.other-service {
+  text-decoration: none;
+}
+.back-link {
+  display: inline-block;
+}
+.load-state {
+  margin-block: 12px;
+  color: var(--muted);
 }
 .btn-primary {
   color: white;
@@ -226,10 +241,9 @@ small {
 }
 .filter-panel {
   display: grid;
-  grid-template-columns: minmax(170px, 1.3fr) minmax(168px, 1fr) minmax(135px, 0.75fr) minmax(
-      168px,
-      1fr
-    ) auto;
+  grid-template-columns:
+    minmax(170px, 1.3fr) minmax(168px, 1fr) minmax(135px, 0.75fr) minmax(168px, 1fr)
+    auto;
   align-items: end;
   gap: 12px;
   margin-bottom: 14px;

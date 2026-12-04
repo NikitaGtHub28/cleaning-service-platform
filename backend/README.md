@@ -1,12 +1,13 @@
-# Чисто — backend (FastAPI + SQLite)
+# Сервер «Чисто»
 
-## Запуск
+FastAPI и SQLAlchemy, SQLite по умолчанию. [Локальный запуск](../README.md) описан в корне репозитория. Все маршруты приложения начинаются с `/api`, схема доступна по `/docs`.
 
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+Настройки читаются из `backend/.env`. В `.env.example` перечислены переменные. Для `SECRET_KEY` нужен случайный ключ длиной от 32 символов. По умолчанию используется файл `chisto.db` в рабочей папке бэкенда.
 
-cp .env.example .env           # поменять SECRET_KEY
-uvicorn app.main:app --reload --port 8000
+На обычной базе оставьте `SEED_DEMO_DATA=false`. Для создания администратора запустите команду из папки `backend` и введите email и пароль по запросу.
+
+```powershell
+.\.venv\Scripts\python.exe -m app.create_admin
+```
+
+SQLite хранит состояние на сервере. Сохраните файл базы при смене версии приложения. Для внешнего доступа разместите приложение за HTTPS на одном сервере с постоянным хранилищем.

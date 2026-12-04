@@ -1,7 +1,6 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from .. import models, schemas
@@ -38,16 +37,15 @@ def list_services(
         query = query.filter(models.Service.rate_per_m2 >= min_rate)
     if max_rate is not None:
         query = query.filter(models.Service.rate_per_m2 <= max_rate)
-    if q:
-        like = f"%{q.strip().lower()}%"
-        query = query.filter(or_(
-            models.Service.name.ilike(like),
-            models.Service.description.ilike(like),
-            models.Company.name.ilike(like),
-        ))
-
     order_by = models.Service.rate_per_m2.desc() if sort == "desc" else models.Service.rate_per_m2.asc()
     services = query.order_by(order_by).all()
+
+    if q and q.strip():
+        term = q.strip().casefold()
+        services = [
+            service for service in services
+            if term in f"{service.name} {service.description} {service.company.name}".casefold()
+        ]
 
     result: list[schemas.ServiceCard] = []
     for s in services:

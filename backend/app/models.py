@@ -98,3 +98,4 @@ class Review(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     client: Mapped["User"] = relationship("User", foreign_keys=[client_id])
+    company: Mapped["Company"] = relationship("Company", foreign_keys=[company_id])
