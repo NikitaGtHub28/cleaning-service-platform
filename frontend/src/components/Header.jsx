@@ -1,14 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import logo from '../logo.png';
-
-function Brand() {
-  return (
-    <>
-      <img className="brand-logo" src={logo} width="36" height="36" alt="" />
-      <span>Чисто</span>
-    </>
-  );
-}
+import Brand from './Brand.jsx';
 
 function navigationFor(user) {
   if (user?.role === 'company') {
@@ -37,9 +28,7 @@ export default function Header({ user, logout }) {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="brand" to="/" aria-label="Чисто — главная">
-          <Brand />
-        </Link>
+        <Brand />
         <nav className="main-nav" aria-label="Основное меню">
           {navigationFor(user).map((item) => (
             <NavLink className="nav-link" to={item.id} end key={item.id}>

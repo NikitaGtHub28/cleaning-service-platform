@@ -21,6 +21,12 @@
 body {
   margin: 0;
 }
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 button,
 input,
 textarea,
@@ -66,6 +72,7 @@ small {
   margin-inline: auto;
 }
 .main-wrap {
+  flex: 1;
   padding-block: 28px 36px;
 }
 .site-header {
@@ -95,6 +102,66 @@ small {
   height: 36px;
   object-fit: contain;
   flex: none;
+}
+.site-footer {
+  background: #193b38;
+  color: #e8f2ed;
+}
+.footer-inner,
+.footer-bottom {
+  width: var(--shell-width);
+  margin-inline: auto;
+}
+.footer-inner,
+.footer-nav {
+  display: grid;
+  gap: 20px;
+}
+.footer-inner {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding-block: 20px;
+}
+.footer-nav {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.footer-brand .brand {
+  color: #fff;
+}
+.footer-brand .brand-logo {
+  padding: 3px;
+  border-radius: 7px;
+  background: #edf6f1;
+}
+.footer-brand p {
+  margin-top: 6px;
+}
+.footer-links {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.footer-links h2 {
+  margin-bottom: 3px;
+  font-size: 1rem;
+  color: #fff;
+}
+.footer-links a {
+  width: fit-content;
+  color: inherit;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.site-footer a:hover {
+  color: #fff;
+}
+.site-footer a:focus-visible {
+  outline-color: #b7e7d6;
+}
+.footer-bottom {
+  padding-block: 8px;
+  border-top: 1px solid #54716c;
+  font-size: 0.875rem;
+  color: #c8dcd4;
 }
 .header-actions {
   margin-left: auto;
@@ -917,6 +984,15 @@ textarea {
 @media (max-width: 720px) {
   :root {
     --shell-width: calc(100% - 28px);
+  }
+  .footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 14px;
+  }
+  .footer-nav {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 12px;
   }
   .main-wrap {
     padding-block: 20px 24px;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, getToken, setExpiryHandler, setToken } from './api.js';
+import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import { DataState } from './components/ui.jsx';
 import Catalog from './pages/Catalog.jsx';
@@ -170,6 +171,7 @@ export default function App() {
           />
         </Routes>
       </main>
+      <Footer cabinetPath={home[session.user?.role]} />
     </>
   );
 }
