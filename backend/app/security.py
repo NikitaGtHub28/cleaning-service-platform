@@ -46,8 +46,8 @@ def get_current_user(
     except (jwt.PyJWTError, KeyError, ValueError):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Недействительный токен")
     user = db.get(models.User, user_id)
-    if not user:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Пользователь не найден")
+    if not user or not user.is_enabled:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Аккаунт недоступен")
     return user
 
 

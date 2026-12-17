@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from .. import models, schemas
 from ..database import get_db
 from ..security import require_role
+from ..serializers import member_out
 
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -20,6 +21,7 @@ def list_companies(user: models.User = Depends(require_role("admin")), db: Sessi
             id=c.id, name=c.name, description=c.description or "", phone=c.phone or "",
             is_active=c.is_active, services_count=count,
             owner_email=c.owner.email if c.owner else None,
+            members=[member_out(u, c) for u in sorted(c.members, key=lambda u: u.id)],
         ))
     return result
 

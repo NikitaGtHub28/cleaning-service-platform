@@ -14,10 +14,12 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(20), nullable=False, default="client")
+    company_id: Mapped[int | None] = mapped_column(ForeignKey("companies.id"), nullable=True, index=True)
+    is_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     company: Mapped["Company | None"] = relationship(
-        "Company", back_populates="owner", uselist=False, foreign_keys="Company.owner_id"
+        "Company", back_populates="members", foreign_keys=[company_id]
     )
 
 
@@ -25,7 +27,7 @@ class Company(Base):
     __tablename__ = "companies"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, unique=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False, default="")
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     phone: Mapped[str] = mapped_column(String(40), nullable=False, default="")
@@ -33,7 +35,10 @@ class Company(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     owner: Mapped["User | None"] = relationship(
-        "User", back_populates="company", foreign_keys=[owner_id]
+        "User", foreign_keys=[owner_id]
+    )
+    members: Mapped[list["User"]] = relationship(
+        "User", back_populates="company", foreign_keys="User.company_id"
     )
     services: Mapped[list["Service"]] = relationship(
         "Service", back_populates="company", cascade="all, delete-orphan"

@@ -3,16 +3,16 @@ import { api } from '../api.js';
 import { useAction, useData } from '../hooks.js';
 import { DataState, DashboardLayout, Field, FormError } from '../components/ui.jsx';
 
-export default function PartnerProfile() {
+export default function PartnerProfile({ isOwner }) {
   const result = useData(api.partnerProfile);
   return result.data ? (
-    <ProfileForm key={result.data.id} company={result.data} />
+    <ProfileForm key={result.data.id} company={result.data} isOwner={isOwner} />
   ) : (
     <DataState result={result} />
   );
 }
 
-function ProfileForm({ company }) {
+function ProfileForm({ company, isOwner }) {
   const [values, setValues] = useState({
     name: company.name,
     phone: company.phone,
@@ -37,6 +37,7 @@ function ProfileForm({ company }) {
           className="form-card profile-form"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!isOwner) return;
             action.run(
               () => api.updateProfile(values),
               (updated) => {
@@ -53,12 +54,13 @@ function ProfileForm({ company }) {
           <div className="form-section-head">
             <div>
               <h3>Информация о компании</h3>
-              <p>Название и телефон обязательны для публикации.</p>
+              <p>{isOwner ? "Название и телефон обязательны для публикации." : "Редактировать профиль может только владелец компании."}</p>
             </div>
           </div>
           <div className="form-grid">
             <Field label="Название компании" wide>
               <input
+                readOnly={!isOwner}
                 value={values.name}
                 onChange={(e) => change('name', e.target.value)}
                 maxLength="200"
@@ -67,6 +69,7 @@ function ProfileForm({ company }) {
             </Field>
             <Field label="Телефон компании" wide>
               <input
+                readOnly={!isOwner}
                 value={values.phone}
                 onChange={(e) => change('phone', e.target.value)}
                 type="tel"
@@ -78,6 +81,8 @@ function ProfileForm({ company }) {
             <Field label="Описание компании" wide>
               <textarea
                 rows="6"
+                readOnly={!isOwner}
+                maxLength={2000}
                 value={values.description}
                 onChange={(e) => change('description', e.target.value)}
                 placeholder="Расскажите о вашей команде и подходе к уборке"
@@ -86,11 +91,11 @@ function ProfileForm({ company }) {
           </div>
           <FormError message={action.error} />
           {saved && <p role="status">Изменения сохранены.</p>}
-          <div className="profile-form-footer">
+          {isOwner && <div className="profile-form-footer">
             <button className="btn btn-primary" type="submit" disabled={action.pending}>
               Сохранить изменения
             </button>
-          </div>
+          </div>}
         </form>
         <aside className="profile-status-card">
           <h3>{company?.isActive ? 'Компания опубликована' : 'Ожидает включения'}</h3>

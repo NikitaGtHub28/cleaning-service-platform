@@ -1,7 +1,7 @@
 from datetime import date as date_type, datetime, time as time_type
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer, field_validator
 
 
 Role = Literal["client", "company", "admin"]
@@ -17,14 +17,51 @@ class UserOut(BaseModel):
     email: EmailStr
     role: Role
     company_id: Optional[int] = None
+    is_company_owner: bool = False
 
 
 class UserCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-    role: Literal["client", "company"] = "client"
-    company_name: Optional[str] = Field(default=None, max_length=200)
+    password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Укажите имя")
+        return value
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Пароль должен быть не длиннее 72 байт")
+        return value
+
+
+class CompanyRegister(UserCreate):
+    company_name: str = Field(min_length=1, max_length=200)
+    company_phone: str = Field(min_length=1, max_length=40)
+    company_description: str = Field(default="", max_length=2000)
+
+    @field_validator("company_name", "company_phone")
+    @classmethod
+    def required_company_field(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Заполните данные компании")
+        return value
+
+
+class CompanyMemberOut(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    is_owner: bool
+    is_enabled: bool
 
 
 class UserLogin(BaseModel):
@@ -49,9 +86,9 @@ class CompanyOut(BaseModel):
 
 
 class CompanyUpdate(BaseModel):
-    name: str
-    phone: str
-    description: str = ""
+    name: str = Field(min_length=1, max_length=200)
+    phone: str = Field(min_length=1, max_length=40)
+    description: str = Field(default="", max_length=2000)
 
 
 # ---------- Service ----------
@@ -76,7 +113,7 @@ class ServiceCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     type: ServiceType
     description: str = Field(min_length=1)
-    rate_per_m2: float = Field(gt=0)
+    rate_per_m2: float = Field(gt=0, allow_inf_nan=False)
 
 
 # ---------- Review ----------
@@ -169,6 +206,7 @@ class AdminCompanyOut(BaseModel):
     is_active: bool
     services_count: int
     owner_email: Optional[str] = None
+    members: list[CompanyMemberOut]
 
 
 class AdminServiceOut(BaseModel):

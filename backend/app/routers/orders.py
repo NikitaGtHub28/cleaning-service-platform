@@ -24,8 +24,13 @@ def create_order(
     if not service or service.is_deleted or not service.company.is_active:
         raise HTTPException(400, "Услуга больше недоступна")
 
+    if payload.time.tzinfo is not None:
+        raise HTTPException(400, "Укажите местное время без часового пояса")
     if datetime.combine(payload.date, payload.time) <= datetime.now():
         raise HTTPException(400, "Выберите дату и время в будущем")
+
+    if not payload.address.strip() or not payload.phone.strip():
+        raise HTTPException(400, "Укажите адрес и телефон")
 
     total_price = round(payload.area * float(service.rate_per_m2), 2)
 

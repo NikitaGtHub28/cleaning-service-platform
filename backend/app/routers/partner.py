@@ -5,17 +5,63 @@ from .. import models, schemas
 from ..database import get_db
 from ..order_status import change_status
 from ..security import require_role
-from ..serializers import order_out
+from ..serializers import order_out, member_out
+from .auth import new_user
 
 
 router = APIRouter(prefix="/api/partner", tags=["partner"])
 
 
 def _company(user: models.User, db: Session) -> models.Company:
-    company = db.query(models.Company).filter(models.Company.owner_id == user.id).first()
+    company = db.get(models.Company, user.company_id) if user.company_id else None
     if not company:
         raise HTTPException(404, "Компания не найдена")
     return company
+
+
+def _owned_company(user: models.User, db: Session) -> models.Company:
+    company = _company(user, db)
+    if company.owner_id != user.id:
+        raise HTTPException(403, "Действие доступно только владельцу компании")
+    return company
+
+
+# ---------- Сотрудники ----------
+@router.get("/members", response_model=list[schemas.CompanyMemberOut])
+def list_members(user: models.User = Depends(require_role("company")), db: Session = Depends(get_db)):
+    company = _owned_company(user, db)
+    return [member_out(member, company) for member in sorted(company.members, key=lambda member: member.id)]
+
+
+@router.post("/members", response_model=schemas.CompanyMemberOut, status_code=status.HTTP_201_CREATED)
+def add_member(
+    payload: schemas.UserCreate,
+    user: models.User = Depends(require_role("company")),
+    db: Session = Depends(get_db),
+):
+    company = _owned_company(user, db)
+    employee = new_user(payload, "company", db, company_id=company.id)
+    db.commit()
+    db.refresh(employee)
+    return member_out(employee, company)
+
+
+@router.post("/members/{member_id}/toggle", response_model=schemas.CompanyMemberOut)
+def toggle_member(
+    member_id: int,
+    user: models.User = Depends(require_role("company")),
+    db: Session = Depends(get_db),
+):
+    company = _owned_company(user, db)
+    employee = db.get(models.User, member_id)
+    if not employee or employee.company_id != company.id or employee.role != "company":
+        raise HTTPException(404, "Сотрудник не найден")
+    if employee.id == company.owner_id:
+        raise HTTPException(400, "Нельзя отключить владельца компании")
+    employee.is_enabled = not employee.is_enabled
+    db.commit()
+    db.refresh(employee)
+    return member_out(employee, company)
 
 
 # ---------- Профиль ----------
@@ -30,7 +76,7 @@ def update_profile(
     user: models.User = Depends(require_role("company")),
     db: Session = Depends(get_db),
 ):
-    company = _company(user, db)
+    company = _owned_company(user, db)
     if not payload.name.strip() or not payload.phone.strip():
         raise HTTPException(400, "Название и телефон обязательны")
     company.name = payload.name.strip()

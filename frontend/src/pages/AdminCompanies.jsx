@@ -12,7 +12,7 @@ export default function AdminCompanies() {
   const records = result.data;
 
   function toggle(company) {
-    const verb = company.isActive ? 'Отключить' : 'Включить';
+    const verb = company.isActive ? 'Отключить' : 'Одобрить и включить';
     if (window.confirm(`${verb} компанию «${company.name}»?`)) {
       action.run(() => api.toggleCompany(company.id), result.reload);
     }
@@ -24,13 +24,13 @@ export default function AdminCompanies() {
   return (
     <DashboardLayout
       title="Компании"
-      description="Включайте подготовленные компании и скрывайте профили, которые больше не должны принимать новые заявки."
+      description="Проверяйте заявки компаний, их контактные данные и сотрудников. Одобренные компании появятся в каталоге."
     >
       <FormError message={action.error} />
       <div className="dashboard-stats">
         <Stat label="Всего компаний" value={records.length} />
         <Stat label="Активные" value={records.filter((item) => item.isActive).length} />
-        <Stat label="Ожидают включения" value={records.filter((item) => !item.isActive).length} />
+        <Stat label="Неактивные" value={records.filter((item) => !item.isActive).length} />
       </div>
       <div className="table-toolbar">
         <div className="search-input">
@@ -50,6 +50,7 @@ export default function AdminCompanies() {
             <tr>
               <th>Компания</th>
               <th>Телефон</th>
+              <th>Представители</th>
               <th>Услуги</th>
               <th>Статус</th>
               <th>Действие</th>
@@ -69,6 +70,14 @@ export default function AdminCompanies() {
                     </div>
                   </td>
                   <td>{company.phone || 'Не указан'}</td>
+                  <td>
+                    {company.members.length ? company.members.map((member) => (
+                      <div className="admin-member" key={member.id}>
+                        <b>{member.name}</b>{member.isOwner ? ' (владелец)' : ''}
+                        <small>{member.email}{member.isEnabled ? '' : ' · отключён'}</small>
+                      </div>
+                    )) : <small>Нет аккаунтов</small>}
+                  </td>
                   <td>{company.servicesCount}</td>
                   <td>
                     <span
@@ -76,7 +85,7 @@ export default function AdminCompanies() {
                         company.isActive ? 'status-badge status-accepted' : 'status-badge status-new'
                       }
                     >
-                      {company.isActive ? 'Активна' : 'Отключена'}
+                      {company.isActive ? 'Активна' : 'Неактивна'}
                     </span>
                   </td>
                   <td>
@@ -87,7 +96,7 @@ export default function AdminCompanies() {
                       disabled={action.pending}
                       onClick={() => toggle(company)}
                     >
-                      {company.isActive ? 'Отключить' : 'Включить'}
+                      {company.isActive ? 'Отключить' : 'Одобрить и включить'}
                     </button>
                   </td>
                 </tr>

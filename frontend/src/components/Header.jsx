@@ -7,6 +7,7 @@ function navigationFor(user) {
       { id: '/company/orders', label: 'Заказы' },
       { id: '/company/services', label: 'Услуги' },
       { id: '/company/profile', label: 'Профиль компании' },
+      ...(user.isCompanyOwner ? [{ id: '/company/members', label: 'Сотрудники' }] : []),
     ];
   }
   if (user?.role === 'admin') {

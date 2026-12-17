@@ -7,7 +7,8 @@ import { DataState } from './components/ui.jsx';
 import Catalog from './pages/Catalog.jsx';
 import ServicePage from './pages/ServicePage.jsx';
 import Checkout from './pages/Checkout.jsx';
-import AuthPage from './pages/AuthPage.jsx';
+import AuthPage, { RegistrationChoice } from './pages/AuthPage.jsx';
+import PartnerMembers from './pages/PartnerMembers.jsx';
 import ClientOrders from './pages/ClientOrders.jsx';
 import PartnerOrders from './pages/PartnerOrders.jsx';
 import PartnerProfile from './pages/PartnerProfile.jsx';
@@ -148,14 +149,17 @@ export default function App() {
               session.user ? (
                 <Navigate to={home[session.user.role]} replace />
               ) : (
-                <AuthPage key="register" mode="register" onSuccess={signedIn} />
+                <RegistrationChoice />
               )
             }
           />
+          <Route path="/register/client" element={session.user ? <Navigate to={home[session.user.role]} replace /> : <AuthPage key="client" mode="register" accountType="client" onSuccess={signedIn} />} />
+          <Route path="/register/company" element={session.user ? <Navigate to={home[session.user.role]} replace /> : <AuthPage key="company" mode="register" accountType="company" onSuccess={signedIn} />} />
           <Route path="/orders" element={guard('client', <ClientOrders />)} />
           <Route path="/company/orders" element={guard('company', <PartnerOrders />)} />
           <Route path="/company/services" element={guard('company', <PartnerServices />)} />
-          <Route path="/company/profile" element={guard('company', <PartnerProfile />)} />
+          <Route path="/company/profile" element={guard('company', <PartnerProfile isOwner={session.user?.isCompanyOwner} />)} />
+          <Route path="/company/members" element={guard('company', session.user?.isCompanyOwner ? <PartnerMembers /> : <Navigate to="/company/orders" replace />)} />
           <Route path="/admin/companies" element={guard('admin', <AdminCompanies />)} />
           <Route path="/admin/content" element={guard('admin', <AdminContent />)} />
           <Route

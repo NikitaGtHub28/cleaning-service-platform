@@ -1,28 +1,15 @@
-# Интерфейс «Чисто»
+# Frontend
 
-React, React Router и Vite. Для каталога, входа, заказов и кабинетов используется FastAPI. В браузере сохраняется токен входа. Заказы и отзывы хранятся на сервере.
+React 18, Vite, React Router. Запросы к серверу идут через /api (прокси Vite при разработке, Nginx в Docker).
 
-## Разработка
+Запуск всего проекта: [README](../README.md).
 
-Запустите FastAPI на порту 8000 по [инструкции в корне](../README.md). В отдельном терминале из папки `frontend` выполните:
-
-```powershell
+Для разработки:
+```bash
 npm ci
 npm run dev
 ```
 
-Откройте [http://localhost:5173](http://localhost:5173). Vite передаёт запросы `/api` запущенному серверу. После `npm run build` папку `dist` обслуживает FastAPI. Перезапустите FastAPI после первой сборки, если он уже был запущен.
+Backend должен быть запущен на порту 8000. Регистрация разделена на /register/client и /register/company. Владелец компании имеет раздел /company/members.
 
-## Страницы
-
-| Адрес | Экран |
-| --- | --- |
-| `/` | Каталог. Поиск и фильтры сохраняются в адресе. |
-| `/services/:id` | Карточка услуги и отзывы компании |
-| `/services/:id/order` | Оформление заявки |
-| `/login`, `/register` | Вход и регистрация |
-| `/orders` | Заказы клиента |
-| `/company/orders`, `/company/services`, `/company/profile` | Кабинет компании |
-| `/admin/companies`, `/admin/content` | Кабинет администратора |
-
-Экраны находятся в `src/pages`. Общие элементы находятся в `src/components`, а запросы к серверу — в `src/api.js`.
+Сборка: `npm run build`.

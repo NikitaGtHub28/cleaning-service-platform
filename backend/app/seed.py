@@ -32,6 +32,11 @@ def seed_if_empty() -> None:
                             phone="+7 (900) 345-67-89", is_active=True)
         db.add_all([c1, c2, c3])
         db.flush()
+        partner.company_id = c1.id
+        db.add(models.User(
+            name="Сотрудник КлинДом", email="employee@demo.ru",
+            password_hash=hash_password(DEMO_PASSWORD), role="company", company_id=c1.id,
+        ))
 
         db.add_all([
             models.Service(company_id=c1.id, name="Поддерживающая уборка квартиры", type="maintenance",

@@ -1,13 +1,26 @@
-# Сервер «Чисто»
+# Backend
 
-FastAPI и SQLAlchemy, SQLite по умолчанию. [Локальный запуск](../README.md) описан в корне репозитория. Все маршруты приложения начинаются с `/api`, схема доступна по `/docs`.
+FastAPI, SQLAlchemy, JWT и bcrypt. Основной способ запуска всего проекта описан в [README](../README.md).
 
-Настройки читаются из `backend/.env`. В `.env.example` перечислены переменные. Для `SECRET_KEY` нужен случайный ключ длиной от 32 символов. По умолчанию используется файл `chisto.db` в рабочей папке бэкенда.
+Основные API:
+- POST /api/auth/register/client
+- POST /api/auth/register/company
+- POST /api/auth/login
+- GET /api/auth/me
+- GET /api/catalog/services
+- /api/orders
+- /api/partner/profile
+- /api/partner/services
+- /api/partner/orders
+- GET /api/partner/members
+- POST /api/partner/members
+- POST /api/partner/members/{id}/toggle
+- /api/admin/companies
 
-На обычной базе оставьте `SEED_DEMO_DATA=false`. Для создания администратора запустите команду из папки `backend` и введите email и пароль по запросу.
+При включённых демо-данных на пустой БД автоматически создаются четыре аккаунта. Для чистой базы (SEED_DEMO_DATA=false) создайте администратора отдельно:
 
-```powershell
-.\.venv\Scripts\python.exe -m app.create_admin
+```bash
+docker compose exec backend python -m app.create_admin
 ```
 
-SQLite хранит состояние на сервере. Сохраните файл базы при смене версии приложения. Для внешнего доступа разместите приложение за HTTPS на одном сервере с постоянным хранилищем.
+Либо в локальной виртуальной среде: `python -m app.create_admin`.

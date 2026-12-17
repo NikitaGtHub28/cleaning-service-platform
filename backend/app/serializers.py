@@ -30,3 +30,9 @@ def order_out(order: models.Order, db: Session) -> schemas.OrderOut:
         client_name=client.name if client else None,
         has_review=has_review,
     )
+
+def member_out(user: models.User, company: models.Company) -> schemas.CompanyMemberOut:
+    return schemas.CompanyMemberOut(
+        id=user.id, name=user.name, email=user.email,
+        is_owner=user.id == company.owner_id, is_enabled=user.is_enabled,
+    )
